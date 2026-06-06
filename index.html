@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seen — Engineering · Recurrence Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0F4C53;
+  --teal-deep: #082F34;
+  --teal-light: rgba(15, 76, 83, 0.08);
+  --amber: #FBBF24;
+  --amber-deep: #BA7517;
+  --amber-text: #854F0B;
+  --amber-bg: #FEF3C7;
+  --amber-soft: #FEF8E7;
+  --bg-warm: #FAFAF7;
+  --bg-warmer: #F5F3EC;
+  --text-primary: #0A0908;
+  --text-secondary: #5F5C53;
+  --text-tertiary: #7A7768;
+  --border-soft: #E8E6DD;
+  --border-softer: #F1EFE8;
+  --green: #16A34A;
+  --green-bg: #DCFCE7;
+  --green-text: #15803D;
+  --red: #DC2626;
+  --red-bg: #FEF3F2;
+  --red-text: #991B1B;
+  --red-solid-bg: #FCE7E7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  width: 1200px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--bg-warm);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.app { display: grid; grid-template-columns: 208px 1fr; min-height: 760px; }
+
+/* LEFT NAV */
+.nav {
+  background: #FFFFFF;
+  border-right: 1px solid var(--border-soft);
+  display: flex; flex-direction: column;
+  padding: 20px 14px;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 0 4px; }
+.nav-brand-name { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.nav-brand-role { font-size: 8.5px; color: var(--text-tertiary); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 1px; font-weight: 700; }
+
+.nav-section-label {
+  font-size: 8.5px; color: var(--text-tertiary);
+  letter-spacing: 0.6px; text-transform: uppercase;
+  font-weight: 700; margin-bottom: 8px; padding: 0 8px;
+}
+.nav-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 9px 7px 12px;
+  border-radius: 8px;
+  font-size: 11.5px; font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.nav-item:hover { background: var(--bg-warmer); color: var(--text-primary); }
+.nav-item.active {
+  background: rgba(15, 76, 83, 0.08);
+  color: var(--teal);
+  font-weight: 700;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 8px; bottom: 8px;
+  width: 2.5px;
+  background: var(--teal);
+  border-radius: 2px;
+}
+.nav-item .nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  min-width: 16px;
+  text-align: center;
+}
+
+.coach-states { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+.cs-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cs-row.active { background: var(--bg-warmer); }
+.cs-row-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.cs-row-dot.svc { background: var(--green); }
+.cs-row-dot.depot { background: var(--teal); }
+.cs-row-dot.maint { background: var(--amber-deep); }
+.cs-row-label { font-size: 11px; font-weight: 700; flex: 1; }
+.cs-row-count { font-size: 9.5px; font-weight: 800; color: var(--text-secondary); }
+
+.nav-user {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-user-avatar {
+  width: 30px; height: 30px;
+  background: var(--teal); color: #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 10.5px;
+  position: relative;
+}
+.nav-user-avatar::after {
+  content: ''; position: absolute; bottom: -1px; right: -1px;
+  width: 9px; height: 9px;
+  background: var(--green);
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+}
+.nav-user-name { font-size: 11px; font-weight: 800; }
+.nav-user-role { font-size: 9px; color: var(--text-tertiary); margin-top: 1px; }
+
+/* MAIN */
+.main { padding: 0; }
+
+.main-header {
+  padding: 22px 28px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-warm);
+}
+
+.greeting-eyebrow {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.eyebrow-tag {
+  background: var(--text-primary);
+  color: var(--amber);
+  font-size: 8px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+  font-weight: 800;
+}
+.greeting-title {
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+.greeting-sub {
+  font-size: 11px; color: var(--text-secondary);
+  margin-top: 6px;
+  max-width: 540px;
+}
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.time-range {
+  display: flex; background: #FFFFFF; border: 1px solid var(--border-soft);
+  border-radius: 9px; padding: 3px;
+}
+.time-btn {
+  font-size: 10.5px; font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: 0; background: transparent;
+  font-family: inherit;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.time-btn:hover { background: var(--bg-warmer); color: var(--text-primary); }
+.time-btn.active { background: var(--text-primary); color: #FFFFFF; }
+.time-btn.active:hover { background: #1F1D1B; }
+.export-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border: 0;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 11.5px; font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.22s ease;
+}
+.export-btn:hover {
+  background: #1F1D1B;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(10, 9, 8, 0.20);
+}
+.export-btn:active { transform: scale(0.98); }
+
+/* TIER SUMMARY ROW */
+.tier-row {
+  padding: 0 28px 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.tier-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(10, 9, 8, 0.03);
+}
+.tier-card.crit {
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--red-bg) 280%);
+  border-color: var(--red);
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.08), 0 1px 2px rgba(10, 9, 8, 0.04);
+}
+.tier-card.high {
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--amber-soft) 280%);
+  border-color: var(--amber);
+  box-shadow: 0 2px 8px rgba(186, 117, 23, 0.06), 0 1px 2px rgba(10, 9, 8, 0.04);
+}
+
+.tier-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.tier-head-l { flex: 1; }
+.tier-name { font-size: 13px; font-weight: 800; letter-spacing: -0.2px; }
+.tier-rule {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px; font-weight: 600;
+  color: var(--text-tertiary);
+  margin-top: 3px;
+  letter-spacing: 0.2px;
+}
+
+.tier-count-block { text-align: right; }
+.tier-count {
+  font-size: 28px; font-weight: 800;
+  letter-spacing: -0.6px; line-height: 1;
+}
+.tier-card.crit .tier-count { color: var(--red); }
+.tier-card.high .tier-count { color: var(--amber-deep); }
+.tier-count-sub {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.tier-mini-list { display: flex; flex-direction: column; gap: 4px; }
+.tier-mini-row {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 9px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 6px;
+  font-size: 10px;
+}
+.tier-card:not(.crit):not(.high) .tier-mini-row { background: var(--bg-warmer); }
+.tier-mini-comp { font-weight: 800; flex: 1; }
+.tier-mini-meta {
+  font-size: 9px;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+.tier-mini-spark { display: flex; align-items: center; gap: 2px; }
+.tier-spark-dot { width: 4px; height: 4px; background: var(--border-soft); border-radius: 50%; }
+.tier-spark-dot.crit { background: var(--red); }
+.tier-spark-dot.high { background: var(--amber-deep); }
+.tier-spark-dot.watch { background: var(--teal); }
+
+/* MIDDLE ROW: Timeline + Parts panel */
+.mid-row {
+  padding: 0 28px 28px;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+}
+
+.timeline-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.tl-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.tl-title { font-size: 13px; font-weight: 800; letter-spacing: -0.2px; }
+.tl-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; font-weight: 600; }
+
+.tl-legend { display: flex; gap: 12px; }
+.tl-legend-item { display: flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; color: var(--text-secondary); }
+.tl-legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+.tl-chart-wrap {
+  flex: 1;
+  position: relative;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.tl-chart {
+  position: relative;
+  height: 130px;
+  width: 100%;
+}
+.tl-x-labels {
+  display: flex; justify-content: space-between;
+  margin-top: 5px;
+  padding: 0 4px;
+}
+.tl-x-label {
+  font-size: 8.5px;
+  color: var(--text-tertiary);
+  font-weight: 700;
+}
+
+.tl-insights {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-softer);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.tl-insight-label {
+  font-size: 8.5px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.tl-insight-val {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+.tl-insight-delta {
+  font-size: 9.5px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.tl-insight-delta.good { color: var(--green-text); }
+.tl-insight-delta.warn { color: var(--amber-text); }
+.tl-insight-delta.bad { color: var(--red-text); }
+
+/* Parts supply panel */
+.parts-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.ps-head { margin-bottom: 4px; }
+.ps-title { font-size: 13px; font-weight: 800; letter-spacing: -0.2px; }
+.ps-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; font-weight: 600; }
+
+.ps-stat-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 11px; margin-bottom: 13px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--border-softer);
+}
+.ps-stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1;
+  color: var(--amber-deep);
+}
+.ps-stat-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ps-stat-label strong { color: var(--text-primary); font-weight: 800; }
+
+.ps-list { display: flex; flex-direction: column; gap: 9px; }
+.ps-row { display: flex; flex-direction: column; gap: 4px; }
+.ps-row-head {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ps-name { font-size: 10.5px; font-weight: 800; }
+.ps-counts { font-size: 9.5px; font-weight: 700; color: var(--text-secondary); }
+.ps-counts strong { color: var(--text-primary); font-weight: 800; }
+.ps-bar {
+  height: 5px;
+  background: var(--border-softer);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+.ps-bar-stocked { background: var(--teal); height: 100%; }
+.ps-bar-pending { background: var(--amber-deep); height: 100%; }
+
+/* VENDOR TABLE */
+.vendor-section { padding: 0 28px 32px; }
+.section-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-h { display: flex; align-items: center; gap: 9px; }
+.section-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
+.section-sub { font-size: 10.5px; color: var(--text-secondary); }
+.section-action { font-size: 10.5px; color: var(--text-secondary); font-weight: 600; cursor: pointer; }
+
+/* Live refresh indicator */
+.live-indicator {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700;
+  color: var(--green-text);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: live-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+}
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); opacity: 1; }
+  50% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0); opacity: 0.8; }
+}
+
+.vendor-table {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.vendor-row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.7fr 0.7fr 1.4fr 1fr 90px;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-softer);
+  font-size: 11px;
+}
+.vendor-row.head {
+  background: var(--bg-warm);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding: 10px 16px;
+}
+.vendor-row:last-child { border-bottom: 0; }
+.vendor-name { font-weight: 800; letter-spacing: -0.1px; font-size: 11.5px; }
+.vendor-name-sub {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  margin-top: 1px;
+}
+.vendor-rec-count { display: flex; align-items: center; gap: 5px; }
+.vendor-rec-num { font-weight: 800; font-size: 12px; }
+.vendor-rec-num.bad { color: var(--red-text); }
+.vendor-rec-num.warn { color: var(--amber-text); }
+.vendor-rec-num.good { color: var(--green-text); }
+.vendor-rec-locs {
+  font-size: 9px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sla-bar { display: flex; align-items: center; gap: 7px; }
+.sla-progress {
+  flex: 1;
+  height: 4px;
+  background: var(--bg-warmer);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.sla-fill { height: 100%; border-radius: 999px; }
+.sla-fill.good { background: var(--green); }
+.sla-fill.ok { background: var(--amber-deep); }
+.sla-fill.bad { background: var(--red); }
+.sla-pct { font-size: 10.5px; font-weight: 800; min-width: 32px; text-align: right; }
+.sla-pct.good { color: var(--green-text); }
+.sla-pct.ok { color: var(--amber-text); }
+.sla-pct.bad { color: var(--red-text); }
+
+.vendor-action {
+  background: var(--bg-warmer);
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 10px; font-weight: 700;
+  cursor: pointer;
+  color: var(--text-primary);
+  justify-self: end;
+  font-family: inherit;
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.22s ease;
+}
+.vendor-action:hover {
+  background: var(--border-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+.vendor-action:active { transform: scale(0.96); }
+.vendor-action.alert {
+  background: var(--red);
+  color: #FFFFFF;
+}
+.vendor-action.alert:hover {
+  background: #B91C1C;
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
+}
+
+
+/* ============ DEVICE FRAME ============ */
+.frame-outer {
+  width: 1200px;
+  background: #0A0908;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 16px 50px rgba(10, 9, 8, 0.20), 0 4px 16px rgba(10, 9, 8, 0.08);
+  box-sizing: border-box;
+}
+.frame-stage {
+  width: 1140px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-warm);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+}
+
+</style>
+</head>
+<body>
+
+<div class="frame-outer">
+  <div class="frame-stage">
+
+
+<div class="app">
+
+  <aside class="nav">
+    <div class="nav-brand">
+      <div>
+        <div class="nav-brand-name">SEEN</div>
+        <div class="nav-brand-role">Engineering</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Workspace</div>
+    <div class="nav-list">
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M14 7L20 7M14 7V4M14 7V10M4 17L10 17M10 17V14M10 17V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Work orders</span>
+        <span class="nav-badge">18</span>
+      </div>
+      <div class="nav-item active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12C3 7 7 3 12 3C15 3 17.5 4.5 19 6.5M21 12C21 17 17 21 12 21C9 21 6.5 19.5 5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M19 3V7H15M5 21V17H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Recurrence</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M3 8H21" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 12H10M14 12H16M8 16H10M14 16H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>Schedule</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12L9 16L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Parts inventory</span>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Coach states</div>
+    <div class="coach-states">
+      <div class="cs-row active">
+        <div class="cs-row-dot svc"></div>
+        <div class="cs-row-label">In service</div>
+        <div class="cs-row-count">22</div>
+      </div>
+      <div class="cs-row">
+        <div class="cs-row-dot depot"></div>
+        <div class="cs-row-label">At depot</div>
+        <div class="cs-row-count">7</div>
+      </div>
+      <div class="cs-row">
+        <div class="cs-row-dot maint"></div>
+        <div class="cs-row-label">Under maintenance</div>
+        <div class="cs-row-count">4</div>
+      </div>
+    </div>
+
+    <div class="nav-user">
+      <div class="nav-user-avatar">DM</div>
+      <div>
+        <div class="nav-user-name">Deepak M.</div>
+        <div class="nav-user-role">Eng · IOH Depot</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="main-header">
+      <div>
+        <div class="greeting-eyebrow">
+          <span>Recurrence intelligence</span>
+          <span class="eyebrow-tag">Live</span>
+        </div>
+        <div class="greeting-title">Patterns this fortnight</div>
+        <div class="greeting-sub">12 recurring components across the fleet. Two need vendor escalation, four need scheduled replacement.</div>
+      </div>
+      <div class="header-actions">
+        <div class="time-range">
+          <button class="time-btn">7d</button>
+          <button class="time-btn active">14d</button>
+          <button class="time-btn">30d</button>
+        </div>
+        <button class="export-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M12 4V16M6 10L12 16L18 10M4 20H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- TIER SUMMARY -->
+    <div class="tier-row">
+
+      <div class="tier-card crit">
+        <div class="tier-top">
+          <div class="tier-head-l">
+            <div class="tier-name">Critical</div>
+            <div class="tier-rule">8+ failures · 14d · escalate</div>
+          </div>
+          <div class="tier-count-block">
+            <div class="tier-count">2</div>
+            <div class="tier-count-sub">components</div>
+          </div>
+        </div>
+        <div class="tier-mini-list">
+          <div class="tier-mini-row">
+            <span class="tier-mini-comp">Cistern valve</span>
+            <span class="tier-mini-meta">23×</span>
+            <div class="tier-mini-spark">
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+            </div>
+          </div>
+          <div class="tier-mini-row">
+            <span class="tier-mini-comp">Water tank sensor</span>
+            <span class="tier-mini-meta">19×</span>
+            <div class="tier-mini-spark">
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot crit"></div>
+              <div class="tier-spark-dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-card high">
+        <div class="tier-top">
+          <div class="tier-head-l">
+            <div class="tier-name">High priority</div>
+            <div class="tier-rule">5+ failures · 14d · 72h SLA</div>
+          </div>
+          <div class="tier-count-block">
+            <div class="tier-count">4</div>
+            <div class="tier-count-sub">components</div>
+          </div>
+        </div>
+        <div class="tier-mini-list">
+          <div class="tier-mini-row">
+            <span class="tier-mini-comp">Fan motor</span>
+            <span class="tier-mini-meta">11×</span>
+            <div class="tier-mini-spark">
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot"></div>
+            </div>
+          </div>
+          <div class="tier-mini-row">
+            <span class="tier-mini-comp">Toilet door lock</span>
+            <span class="tier-mini-meta">9×</span>
+            <div class="tier-mini-spark">
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot high"></div>
+              <div class="tier-spark-dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-card">
+        <div class="tier-top">
+          <div class="tier-head-l">
+            <div class="tier-name">Watchlist</div>
+            <div class="tier-rule">3+ failures · 14d · monitor</div>
+          </div>
+          <div class="tier-count-block">
+            <div class="tier-count" style="color: var(--teal);">6</div>
+            <div class="tier-count-sub">components</div>
+          </div>
+        </div>
+        <div class="tier-mini-list">
+          <div class="tier-mini-row">
+            <span class="tier-mini-comp">AC compressor</span>
+            <span class="tier-mini-meta">4×</span>
+            <div class="tier-mini-spark">
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot"></div>
+            </div>
+          </div>
+          <div class="tier-mini-row">
+            <span class="tier-mini-comp">Berth latch</span>
+            <span class="tier-mini-meta">3×</span>
+            <div class="tier-mini-spark">
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot watch"></div>
+              <div class="tier-spark-dot"></div>
+              <div class="tier-spark-dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MIDDLE: TIMELINE + PARTS SUPPLY -->
+    <div class="mid-row">
+
+      <div class="timeline-card">
+        <div class="tl-head">
+          <div>
+            <div class="tl-title">Component failure trend · 30 days</div>
+            <div class="tl-sub">Are recurring components being resolved faster than new ones emerge?</div>
+          </div>
+          <div class="tl-legend">
+            <div class="tl-legend-item"><div class="tl-legend-dot" style="background: #DC2626;"></div>Critical</div>
+            <div class="tl-legend-item"><div class="tl-legend-dot" style="background: #BA7517;"></div>High</div>
+            <div class="tl-legend-item"><div class="tl-legend-dot" style="background: #0F4C53;"></div>Watchlist</div>
+          </div>
+        </div>
+
+        <div class="tl-chart-wrap">
+          <div class="tl-chart">
+            <svg viewBox="0 0 580 130" preserveAspectRatio="none" width="100%" height="100%">
+              <line x1="0" y1="32" x2="580" y2="32" stroke="#F1EFE8" stroke-width="1"/>
+              <line x1="0" y1="65" x2="580" y2="65" stroke="#F1EFE8" stroke-width="1"/>
+              <line x1="0" y1="98" x2="580" y2="98" stroke="#F1EFE8" stroke-width="1"/>
+
+              <text x="6" y="29" font-size="8" font-family="Plus Jakarta Sans" fill="#7A7768" font-weight="700">12</text>
+              <text x="6" y="62" font-size="8" font-family="Plus Jakarta Sans" fill="#7A7768" font-weight="700">8</text>
+              <text x="6" y="95" font-size="8" font-family="Plus Jakarta Sans" fill="#7A7768" font-weight="700">4</text>
+
+              <path d="M28 94 L60 90 L92 92 L124 87 L156 83 L188 79 L220 74 L252 76 L284 70 L316 65 L348 62 L380 57 L412 53 L444 48 L476 51 L508 45 L540 41 L568 38"
+                fill="none" stroke="#0F4C53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M28 94 L60 90 L92 92 L124 87 L156 83 L188 79 L220 74 L252 76 L284 70 L316 65 L348 62 L380 57 L412 53 L444 48 L476 51 L508 45 L540 41 L568 38 L568 130 L28 130 Z"
+                fill="rgba(15, 76, 83, 0.06)"/>
+
+              <path d="M28 100 L60 96 L92 98 L124 91 L156 88 L188 83 L220 77 L252 73 L284 69 L316 64 L348 59 L380 53 L412 49 L444 51 L476 45 L508 47 L540 42 L568 38"
+                fill="none" stroke="#BA7517" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <path d="M28 112 L60 112 L92 110 L124 107 L156 105 L188 104 L220 99 L252 96 L284 93 L316 88 L348 85 L380 80 L412 74 L444 68 L476 64 L508 58 L540 53 L568 49"
+                fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <line x1="568" y1="0" x2="568" y2="115" stroke="#0A0908" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+              <circle cx="568" cy="49" r="3.5" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.2"/>
+              <circle cx="568" cy="38" r="3.5" fill="#FFFFFF" stroke="#BA7517" stroke-width="2.2"/>
+              <circle cx="568" cy="38" r="3.5" fill="#FFFFFF" stroke="#0F4C53" stroke-width="2.2"/>
+
+              <rect x="546" y="2" width="38" height="12" rx="3" fill="#0A0908"/>
+              <text x="565" y="10" font-size="7.5" font-family="Plus Jakarta Sans" fill="#FFFFFF" font-weight="800" text-anchor="middle" letter-spacing="0.3">TODAY</text>
+            </svg>
+          </div>
+
+          <div class="tl-x-labels">
+            <span class="tl-x-label">30d ago</span>
+            <span class="tl-x-label">25d</span>
+            <span class="tl-x-label">20d</span>
+            <span class="tl-x-label">15d</span>
+            <span class="tl-x-label">10d</span>
+            <span class="tl-x-label">5d</span>
+            <span class="tl-x-label">Now</span>
+          </div>
+        </div>
+
+        <div class="tl-insights">
+          <div>
+            <div class="tl-insight-label">New flagged · 14d</div>
+            <div class="tl-insight-val">+7</div>
+            <div class="tl-insight-delta bad">↑ 3 more than prior</div>
+          </div>
+          <div>
+            <div class="tl-insight-label">Resolved out · 14d</div>
+            <div class="tl-insight-val">+2</div>
+            <div class="tl-insight-delta warn">Trailing intake</div>
+          </div>
+          <div>
+            <div class="tl-insight-label">Net change</div>
+            <div class="tl-insight-val">+5</div>
+            <div class="tl-insight-delta bad">Backlog growing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="parts-card">
+        <div class="ps-head">
+          <div class="ps-title">Parts supply status</div>
+          <div class="ps-sub">Stock vs pending procurement · 14d</div>
+        </div>
+
+        <div class="ps-stat-row">
+          <div class="ps-stat-num">9</div>
+          <div class="ps-stat-label">
+            <strong>orders awaiting parts</strong><br>
+            across 4 vendors
+          </div>
+        </div>
+
+        <div class="ps-list">
+
+          <div class="ps-row">
+            <div class="ps-row-head">
+              <span class="ps-name">Cistern valves</span>
+              <span class="ps-counts">22 · <strong>4 in stock</strong></span>
+            </div>
+            <div class="ps-bar">
+              <div class="ps-bar-stocked" style="width: 18%;"></div>
+              <div class="ps-bar-pending" style="width: 82%;"></div>
+            </div>
+          </div>
+
+          <div class="ps-row">
+            <div class="ps-row-head">
+              <span class="ps-name">IoT sensors</span>
+              <span class="ps-counts">60 · <strong>0 in stock</strong></span>
+            </div>
+            <div class="ps-bar">
+              <div class="ps-bar-stocked" style="width: 0%;"></div>
+              <div class="ps-bar-pending" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="ps-row">
+            <div class="ps-row-head">
+              <span class="ps-name">Fan motors</span>
+              <span class="ps-counts">22 · <strong>14 in stock</strong></span>
+            </div>
+            <div class="ps-bar">
+              <div class="ps-bar-stocked" style="width: 64%;"></div>
+              <div class="ps-bar-pending" style="width: 36%;"></div>
+            </div>
+          </div>
+
+          <div class="ps-row">
+            <div class="ps-row-head">
+              <span class="ps-name">Door locks</span>
+              <span class="ps-counts">44 · <strong>38 in stock</strong></span>
+            </div>
+            <div class="ps-bar">
+              <div class="ps-bar-stocked" style="width: 86%;"></div>
+              <div class="ps-bar-pending" style="width: 14%;"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- VENDOR ACCOUNTABILITY -->
+    <div class="vendor-section">
+      <div class="section-row">
+        <div class="section-h">
+          <div class="section-title">Vendor accountability</div>
+          <div class="section-sub">· connecting recurring failures to parts vendors</div>
+          <div class="live-indicator">
+            <div class="live-dot"></div>
+            <span>Updated 2m ago</span>
+          </div>
+        </div>
+        <div class="section-action">View reports →</div>
+      </div>
+
+      <div class="vendor-table">
+        <div class="vendor-row head">
+          <div>Vendor</div>
+          <div>Parts</div>
+          <div>Lead time</div>
+          <div>Recurring components</div>
+          <div>SLA met (14d)</div>
+          <div></div>
+        </div>
+
+        <div class="vendor-row">
+          <div>
+            <div class="vendor-name">Hindustan Sanitaryware</div>
+            <div class="vendor-name-sub">Plumbing · fittings</div>
+          </div>
+          <div style="font-weight: 700;">142</div>
+          <div style="font-weight: 700;">11d</div>
+          <div class="vendor-rec-count">
+            <span class="vendor-rec-num bad">3</span>
+            <span class="vendor-rec-locs">Cistern, Flush, Tap</span>
+          </div>
+          <div class="sla-bar">
+            <div class="sla-progress"><div class="sla-fill bad" style="width: 64%;"></div></div>
+            <span class="sla-pct bad">64%</span>
+          </div>
+          <button class="vendor-action alert">Alert</button>
+        </div>
+
+        <div class="vendor-row">
+          <div>
+            <div class="vendor-name">SensorTech Solutions</div>
+            <div class="vendor-name-sub">IoT pilot · sensors</div>
+          </div>
+          <div style="font-weight: 700;">60</div>
+          <div style="font-weight: 700;">28d</div>
+          <div class="vendor-rec-count">
+            <span class="vendor-rec-num bad">1</span>
+            <span class="vendor-rec-locs">Water tank</span>
+          </div>
+          <div class="sla-bar">
+            <div class="sla-progress"><div class="sla-fill bad" style="width: 32%;"></div></div>
+            <span class="sla-pct bad">32%</span>
+          </div>
+          <button class="vendor-action alert">Alert</button>
+        </div>
+
+        <div class="vendor-row">
+          <div>
+            <div class="vendor-name">Crompton Greaves</div>
+            <div class="vendor-name-sub">Electrical · motors</div>
+          </div>
+          <div style="font-weight: 700;">88</div>
+          <div style="font-weight: 700;">7d</div>
+          <div class="vendor-rec-count">
+            <span class="vendor-rec-num warn">2</span>
+            <span class="vendor-rec-locs">Fan, Compressor</span>
+          </div>
+          <div class="sla-bar">
+            <div class="sla-progress"><div class="sla-fill ok" style="width: 78%;"></div></div>
+            <span class="sla-pct ok">78%</span>
+          </div>
+          <button class="vendor-action">View</button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+  </div>
+</div>
+
+</body>
+</html>
